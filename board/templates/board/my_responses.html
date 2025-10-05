@@ -1,0 +1,79 @@
+{% extends 'board/base.html' %}
+
+{% block title %}Мои отклики - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Отклики на мои объявления</h1>
+
+        <!-- Фильтр по объявлениям -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label for="advertisement" class="form-label">Фильтр по объявлению:</label>
+                        <select name="advertisement" id="advertisement" class="form-select" onchange="this.form.submit()">
+                            <option value="">Все объявления</option>
+                            {% for ad in my_advertisements %}
+                            <option value="{{ ad.id }}" {% if request.GET.advertisement == ad.id|stringformat:"i" %}selected{% endif %}>
+                                {{ ad.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{% url 'my_responses' %}" class="btn btn-secondary">Сбросить фильтр</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% for response in responses %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <h5 class="card-title">
+                            <a href="{% url 'advertisement_detail' response.advertisement.pk %}" class="text-decoration-none">
+                                {{ response.advertisement.title }}
+                            </a>
+                        </h5>
+                        <p class="card-text">
+                            <strong>От:</strong> {{ response.author.username }}<br>
+                            <strong>Дата:</strong> {{ response.created_at|date:"d.m.Y H:i" }}<br>
+                            <strong>Текст отклика:</strong> {{ response.text }}
+                        </p>
+                    </div>
+                    <div class="ms-3">
+                        {% if response.is_accepted %}
+                        <span class="badge bg-success mb-2">Принят</span>
+                        {% else %}
+                        <div class="btn-group-vertical">
+                            <form method="post" action="{% url 'accept_response' response.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Принять</button>
+                            </form>
+                            <form method="post" action="{% url 'delete_response' response.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm mt-1" 
+                                        onclick="return confirm('Удалить этот отклик?')">Удалить</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">
+            {% if request.GET.advertisement %}
+            Нет откликов для выбранного объявления.
+            {% else %}
+            На ваши объявления пока нет откликов.
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

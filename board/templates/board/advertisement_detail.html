@@ -1,0 +1,75 @@
+{% extends 'board/base.html' %}
+
+{% block title %}{{ advertisement.title }} - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title">{{ advertisement.title }}</h2>
+                <span class="badge bg-primary">{{ advertisement.category.name }}</span>
+                <p class="text-muted mt-2">
+                    Автор: {{ advertisement.author.username }} | 
+                    Дата: {{ advertisement.created_at|date:"d.m.Y H:i" }}
+                    {% if advertisement.updated_at != advertisement.created_at %}
+                    | Обновлено: {{ advertisement.updated_at|date:"d.m.Y H:i" }}
+                    {% endif %}
+                </p>
+                
+                <div class="mt-4">
+                    {{ advertisement.content|safe }}
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{% url 'home' %}" class="btn btn-secondary">Назад к списку</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Отклики -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Отклики ({{ advertisement.response_set.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated and user != advertisement.author %}
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.text.id_for_label }}" class="form-label">Оставить отклик</label>
+                        {{ form.text }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить отклик</button>
+                </form>
+                {% elif user.is_authenticated and user == advertisement.author %}
+                <div class="alert alert-info">
+                    Это ваше объявление. Вы можете управлять откликами в разделе "Мои отклики".
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <a href="{% url 'login' %}">Войдите</a>, чтобы оставить отклик.
+                </div>
+                {% endif %}
+
+                {% for response in advertisement.response_set.all %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ response.author.username }}</strong>
+                            <small class="text-muted"> - {{ response.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        {% if response.is_accepted %}
+                        <span class="badge bg-success">Принят</span>
+                        {% endif %}
+                    </div>
+                    <p class="mb-0 mt-2">{{ response.text }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted">Пока нет откликов.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

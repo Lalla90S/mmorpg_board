@@ -1,0 +1,51 @@
+{% extends 'board/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Объявления</h1>
+        
+        {% for advertisement in advertisements %}
+        <div class="card advertisement-card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{% url 'advertisement_detail' advertisement.pk %}" class="text-decoration-none">
+                        {{ advertisement.title }}
+                    </a>
+                </h5>
+                <span class="badge bg-primary category-badge">{{ advertisement.category.name }}</span>
+                <p class="card-text">
+                    <small class="text-muted">
+                        Автор: {{ advertisement.author.username }} | 
+                        Дата: {{ advertisement.created_at|date:"d.m.Y H:i" }}
+                    </small>
+                </p>
+                <div class="card-text">
+                    {{ advertisement.content|safe|truncatewords:30 }}
+                </div>
+                <a href="{% url 'advertisement_detail' advertisement.pk %}" class="btn btn-sm btn-outline-primary">
+                    Читать далее
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">
+            Пока нет объявлений. Будьте первым!
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Категории</h5>
+            </div>
+            <div class="card-body">
+                {% for category in categories %}
+                <span class="badge bg-secondary m-1">{{ category.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
